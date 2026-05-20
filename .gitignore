@@ -1,0 +1,34 @@
+# Node modules (VERY IMPORTANT)
+node_modules/
+
+# Logs
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+*.log
+
+
+# Environment variables (CRITICAL - never commit secrets)
+.env
+.env.local
+.env.development
+.env.production
+
+# Vercel files
+.vercel
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# IDE/editor files
+.vscode/
+.idea/
+
+# Build outputs (if any later)
+dist/
+build/
+
+# Temporary files
+*.tmp
+*.temp

@@ -1,0 +1,442 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Simple Mic Test - Just Transcript</title>
+    <style>
+      body {
+        font-family:
+          -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        min-height: 100vh;
+        padding: 20px;
+      }
+      .container {
+        max-width: 800px;
+        margin: 0 auto;
+      }
+      .card {
+        background: white;
+        border-radius: 20px;
+        padding: 30px;
+        margin-bottom: 20px;
+        box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+      }
+      button {
+        background: linear-gradient(135deg, #667eea, #764ba2);
+        color: white;
+        border: none;
+        padding: 15px 30px;
+        border-radius: 10px;
+        cursor: pointer;
+        font-size: 16px;
+        margin: 5px;
+        font-weight: bold;
+      }
+      button:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+      }
+      .mic-button {
+        background: #2ecc71;
+        font-size: 24px;
+        padding: 20px 40px;
+      }
+      .mic-button.active {
+        background: #e74c3c;
+        animation: pulse 1s infinite;
+      }
+      @keyframes pulse {
+        0%,
+        100% {
+          transform: scale(1);
+        }
+        50% {
+          transform: scale(1.05);
+        }
+      }
+      .status {
+        padding: 15px;
+        border-radius: 10px;
+        margin: 15px 0;
+        font-weight: bold;
+        text-align: center;
+      }
+      .status.success {
+        background: #d4edda;
+        color: #155724;
+      }
+      .status.error {
+        background: #f8d7da;
+        color: #721c24;
+      }
+      .status.info {
+        background: #d1ecf1;
+        color: #0c5460;
+      }
+      .status.warning {
+        background: #fff3cd;
+        color: #856404;
+      }
+      .transcript-box {
+        background: #f8f9fa;
+        border: 2px solid #dee2e6;
+        border-radius: 10px;
+        padding: 20px;
+        margin: 15px 0;
+        min-height: 200px;
+        font-size: 18px;
+        line-height: 1.6;
+      }
+      .transcript-text {
+        color: #333;
+        font-size: 18px;
+      }
+      .transcript-text.interim {
+        color: #999;
+        font-style: italic;
+      }
+      .level-bar {
+        width: 100%;
+        height: 40px;
+        background: #e0e0e0;
+        border-radius: 20px;
+        overflow: hidden;
+        margin: 15px 0;
+      }
+      .level-fill {
+        height: 100%;
+        width: 0%;
+        background: #2ecc71;
+        transition: width 0.05s;
+        border-radius: 20px;
+      }
+      .debug {
+        background: #f8f9fa;
+        border: 1px solid #dee2e6;
+        border-radius: 10px;
+        padding: 15px;
+        font-family: monospace;
+        font-size: 12px;
+        height: 200px;
+        overflow-y: auto;
+      }
+      h2 {
+        color: #333;
+        margin-bottom: 20px;
+      }
+      .instruction {
+        background: #e7f3ff;
+        padding: 15px;
+        border-radius: 10px;
+        margin: 15px 0;
+        border-left: 4px solid #2196f3;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <div class="card">
+        <h2>🎤 Microphone Test - See Your Speech as Text</h2>
+
+        <div class="instruction">
+          <strong>📋 Instructions:</strong><br />
+          1. Click "Start Microphone" - Allow permission when prompted<br />
+          2. Look for the green level bar to move when you speak<br />
+          3. Click "Start Listening" - The microphone will listen to you<br />
+          4. Speak clearly - Your words will appear below as text!
+        </div>
+
+        <div style="text-align: center">
+          <button id="startMicBtn" class="mic-button">
+            🎤 Start Microphone
+          </button>
+          <button id="startListeningBtn" disabled>🎙️ Start Listening</button>
+          <button id="stopListeningBtn" disabled>⏹️ Stop Listening</button>
+        </div>
+
+        <div id="micStatus" class="status info">
+          Click "Start Microphone" to begin
+        </div>
+
+        <div class="level-bar">
+          <div class="level-fill" id="levelFill"></div>
+        </div>
+        <div id="soundLevel" style="text-align: center; font-size: 12px">
+          Sound level: 0%
+        </div>
+
+        <div class="transcript-box">
+          <strong>📝 What you say will appear here:</strong>
+          <div id="transcript" class="transcript-text">
+            Waiting for speech...
+          </div>
+        </div>
+
+        <div class="debug">
+          <strong>🔧 Debug Log:</strong><br />
+          <div id="debugLog"></div>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      // DOM elements
+      const startMicBtn = document.getElementById("startMicBtn");
+      const startListeningBtn = document.getElementById("startListeningBtn");
+      const stopListeningBtn = document.getElementById("stopListeningBtn");
+      const micStatus = document.getElementById("micStatus");
+      const levelFill = document.getElementById("levelFill");
+      const soundLevel = document.getElementById("soundLevel");
+      const transcriptDiv = document.getElementById("transcript");
+      const debugLog = document.getElementById("debugLog");
+
+      // State
+      let mediaStream = null;
+      let audioContext = null;
+      let sourceNode = null;
+      let analyser = null;
+      let levelInterval = null;
+      let recognition = null;
+      let isListening = false;
+
+      function debug(message, type = "info") {
+        const timestamp = new Date().toLocaleTimeString();
+        const logEntry = document.createElement("div");
+        logEntry.style.margin = "5px 0";
+        logEntry.style.padding = "3px";
+        logEntry.style.borderBottom = "1px solid #eee";
+        logEntry.textContent = `[${timestamp}] ${message}`;
+        debugLog.appendChild(logEntry);
+        debugLog.scrollTop = debugLog.scrollHeight;
+        console.log(message);
+      }
+
+      function updateStatus(message, type = "info") {
+        micStatus.textContent = message;
+        micStatus.className = `status ${type}`;
+      }
+
+      async function startMicrophone() {
+        debug("🔍 Requesting microphone access...");
+        updateStatus("Requesting microphone permission...", "info");
+
+        try {
+          const stream = await navigator.mediaDevices.getUserMedia({
+            audio: true,
+          });
+          mediaStream = stream;
+          debug("✅ Microphone access GRANTED!", "success");
+          updateStatus(
+            'Microphone ready! Click "Start Listening" to speak.',
+            "success",
+          );
+
+          // Start audio monitoring
+          startAudioMonitoring(stream);
+
+          // Initialize speech recognition
+          initSpeechRecognition();
+
+          // Enable listening button
+          startListeningBtn.disabled = false;
+
+          // Change button style
+          startMicBtn.textContent = "✅ Microphone Ready";
+          startMicBtn.style.background = "#2ecc71";
+          startMicBtn.disabled = true;
+        } catch (err) {
+          debug(`❌ Microphone error: ${err.message}`, "error");
+          updateStatus(
+            `Error: ${err.message} - Please check your microphone and permissions`,
+            "error",
+          );
+        }
+      }
+
+      function startAudioMonitoring(stream) {
+        if (audioContext) {
+          audioContext.close();
+        }
+
+        audioContext = new (window.AudioContext || window.webkitAudioContext)();
+        sourceNode = audioContext.createMediaStreamSource(stream);
+        analyser = audioContext.createAnalyser();
+        analyser.fftSize = 256;
+        sourceNode.connect(analyser);
+
+        const dataArray = new Uint8Array(analyser.frequencyBinCount);
+
+        if (levelInterval) clearInterval(levelInterval);
+
+        levelInterval = setInterval(() => {
+          analyser.getByteFrequencyData(dataArray);
+          let average = 0;
+          for (let i = 0; i < dataArray.length; i++) {
+            average += dataArray[i];
+          }
+          average = average / dataArray.length;
+          const percent = (average / 255) * 100;
+
+          levelFill.style.width = `${percent}%`;
+          soundLevel.textContent = `Sound level: ${Math.round(percent)}%`;
+
+          if (percent > 10) {
+            levelFill.style.background = "#2ecc71";
+          } else {
+            levelFill.style.background = "#e74c3c";
+          }
+        }, 50);
+
+        debug(
+          "📊 Audio monitoring active - speak to see the green bar move!",
+          "success",
+        );
+      }
+
+      function initSpeechRecognition() {
+        if (!("webkitSpeechRecognition" in window)) {
+          debug("❌ Speech recognition not supported in this browser", "error");
+          updateStatus(
+            "Speech recognition not supported - Try Chrome or Edge",
+            "error",
+          );
+          return;
+        }
+
+        recognition = new webkitSpeechRecognition();
+        recognition.continuous = true;
+        recognition.interimResults = true;
+        recognition.lang = "en-US";
+
+        recognition.onstart = () => {
+          debug("🎤 Speech recognition started - Speak now!", "success");
+          updateStatus(
+            "Listening... Speak clearly into your microphone",
+            "success",
+          );
+          isListening = true;
+          startListeningBtn.disabled = true;
+          stopListeningBtn.disabled = false;
+          transcriptDiv.innerHTML = "<em>Listening...</em>";
+          transcriptDiv.className = "transcript-text interim";
+        };
+
+        recognition.onend = () => {
+          debug("Speech recognition stopped");
+          if (isListening) {
+            updateStatus("Listening stopped", "info");
+          }
+          isListening = false;
+          startListeningBtn.disabled = false;
+          stopListeningBtn.disabled = true;
+        };
+
+        recognition.onresult = (event) => {
+          let finalTranscript = "";
+          let interimTranscript = "";
+
+          for (let i = event.resultIndex; i < event.results.length; i++) {
+            const transcript = event.results[i][0].transcript;
+            if (event.results[i].isFinal) {
+              finalTranscript += transcript;
+            } else {
+              interimTranscript += transcript;
+            }
+          }
+
+          if (finalTranscript) {
+            debug(`✅ Recognized: "${finalTranscript}"`, "success");
+            transcriptDiv.innerHTML = `"${finalTranscript}"`;
+            transcriptDiv.className = "transcript-text";
+
+            // Also log to debug
+            const logEntry = document.createElement("div");
+            logEntry.style.color = "#155724";
+            logEntry.style.background = "#d4edda";
+            logEntry.style.padding = "5px";
+            logEntry.style.margin = "5px 0";
+            logEntry.style.borderRadius = "5px";
+            logEntry.textContent = `📝 You said: "${finalTranscript}"`;
+            debugLog.appendChild(logEntry);
+            debugLog.scrollTop = debugLog.scrollHeight;
+          }
+
+          if (interimTranscript) {
+            transcriptDiv.innerHTML = `${interimTranscript}...`;
+            transcriptDiv.className = "transcript-text interim";
+          }
+        };
+
+        recognition.onerror = (event) => {
+          debug(`❌ Recognition error: ${event.error}`, "error");
+
+          if (event.error === "no-speech") {
+            updateStatus(
+              "No speech detected - Please speak into the microphone",
+              "warning",
+            );
+            transcriptDiv.innerHTML =
+              "⚠️ No speech detected. Please speak clearly.";
+          } else if (event.error === "not-allowed") {
+            updateStatus(
+              "Microphone access denied - Please allow microphone access",
+              "error",
+            );
+          } else {
+            updateStatus(`Error: ${event.error}`, "error");
+          }
+
+          isListening = false;
+          startListeningBtn.disabled = false;
+          stopListeningBtn.disabled = true;
+        };
+
+        debug("Speech recognition initialized", "success");
+      }
+
+      function startListening() {
+        if (!recognition) {
+          debug("Speech recognition not initialized", "error");
+          return;
+        }
+
+        if (!mediaStream) {
+          debug(
+            'No microphone stream - click "Start Microphone" first',
+            "error",
+          );
+          updateStatus('Please click "Start Microphone" first', "warning");
+          return;
+        }
+
+        try {
+          recognition.start();
+          debug("Starting speech recognition...");
+          updateStatus("Starting... Speak into your microphone", "info");
+        } catch (e) {
+          debug(`Error starting: ${e.message}`, "error");
+        }
+      }
+
+      function stopListening() {
+        if (recognition) {
+          try {
+            recognition.stop();
+            debug("Stopping speech recognition...");
+          } catch (e) {
+            debug(`Error stopping: ${e.message}`, "error");
+          }
+        }
+      }
+
+      // Event listeners
+      startMicBtn.addEventListener("click", startMicrophone);
+      startListeningBtn.addEventListener("click", startListening);
+      stopListeningBtn.addEventListener("click", stopListening);
+
+      debug('🔧 Page loaded. Click "Start Microphone" to begin.', "info");
+    </script>
+  </body>
+</html>

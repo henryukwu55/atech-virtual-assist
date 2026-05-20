@@ -1,0 +1,212 @@
+<!doctype html>
+<html>
+  <head>
+    <title>Simple Anam Test</title>
+    <style>
+      body {
+        font-family: monospace;
+        padding: 20px;
+        background: #1a1a2e;
+        color: #fff;
+      }
+      .log {
+        background: #0a0a0f;
+        border: 1px solid #333;
+        border-radius: 8px;
+        padding: 15px;
+        margin: 20px 0;
+        height: 400px;
+        overflow-y: auto;
+        font-size: 12px;
+      }
+      .log-entry {
+        padding: 5px;
+        border-bottom: 1px solid #222;
+        font-family: monospace;
+      }
+      .log-entry.info {
+        color: #0f0;
+      }
+      .log-entry.error {
+        color: #f00;
+      }
+      .log-entry.warning {
+        color: #ff0;
+      }
+      button {
+        background: linear-gradient(135deg, #667eea, #764ba2);
+        color: white;
+        border: none;
+        padding: 10px 20px;
+        border-radius: 8px;
+        cursor: pointer;
+        margin: 5px;
+        font-size: 16px;
+      }
+      button:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+      }
+      .status {
+        padding: 10px;
+        border-radius: 5px;
+        margin: 10px 0;
+        background: #0a0a0f;
+      }
+      .status.connected {
+        background: #2ecc71;
+        color: #000;
+      }
+      .status.connecting {
+        background: #f39c12;
+        color: #000;
+      }
+      .status.error {
+        background: #e74c3c;
+        color: #fff;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>🧪 Simple Anam SDK Test</h1>
+
+    <div class="status" id="status">Ready to test</div>
+
+    <button id="runTest">▶ Run Test</button>
+    <button id="clearLog" style="background: #555">Clear Log</button>
+
+    <div class="log" id="log">
+      <div class="log-entry info">=== Click "Run Test" to start ===</div>
+    </div>
+
+    <script>
+      const logDiv = document.getElementById("log");
+      const statusDiv = document.getElementById("status");
+      const runBtn = document.getElementById("runTest");
+      const clearBtn = document.getElementById("clearLog");
+
+      function addLog(message, type = "info") {
+        const entry = document.createElement("div");
+        entry.className = `log-entry ${type}`;
+        entry.textContent = `[${new Date().toLocaleTimeString()}] ${message}`;
+        logDiv.appendChild(entry);
+        entry.scrollIntoView({ behavior: "smooth", block: "nearest" });
+        console.log(message);
+      }
+
+      function clearLog() {
+        logDiv.innerHTML =
+          '<div class="log-entry info">=== Log cleared ===</div>';
+      }
+
+      async function runTest() {
+        clearLog();
+        addLog("🚀 Starting SDK test...");
+        setStatus("Testing...", "connecting");
+
+        try {
+          // Step 1: Load the SDK
+          addLog("📦 Loading Anam SDK...");
+          await loadScript("https://cdn.skypack.dev/@anam-ai/js-sdk");
+          addLog("✅ SDK script loaded");
+
+          // Step 2: Wait a bit for initialization
+          await sleep(500);
+
+          // Step 3: Inspect window object
+          addLog("🔍 Inspecting window object...");
+
+          // Get all window properties
+          const allKeys = Object.keys(window);
+          const anamKeys = allKeys.filter(
+            (key) =>
+              key.toLowerCase().includes("anam") ||
+              key.toLowerCase().includes("client") ||
+              key.toLowerCase().includes("cara"),
+          );
+
+          addLog(
+            `📋 Found ${anamKeys.length} Anam-related keys: ${anamKeys.join(", ") || "none"}`,
+          );
+
+          // Check for specific exports
+          const possibleExports = [
+            "AnamClient",
+            "AnamAI",
+            "Anam",
+            "createClient",
+            "default",
+            "AnamSDK",
+            "AnamWebRTC",
+          ];
+
+          let foundExport = null;
+          for (const exp of possibleExports) {
+            if (window[exp]) {
+              addLog(
+                `✅ Found window.${exp} (type: ${typeof window[exp]})`,
+                "info",
+              );
+              foundExport = exp;
+            }
+          }
+
+          // Also check if the script exported a module
+          if (window["@anam-ai/js-sdk"]) {
+            addLog(
+              `Found window['@anam-ai/js-sdk'] (type: ${typeof window["@anam-ai/js-sdk"]})`,
+            );
+          }
+
+          // Check for any function that might be the client constructor
+          const functions = allKeys.filter(
+            (key) => typeof window[key] === "function",
+          );
+          addLog(`📋 Total functions in window: ${functions.length}`);
+
+          if (!foundExport) {
+            addLog(
+              "⚠️ No AnamClient found. Showing first 20 functions:",
+              "warning",
+            );
+            functions.slice(0, 20).forEach((fn) => addLog(`  - ${fn}`));
+          }
+
+          setStatus("Test complete - check logs", "connected");
+          addLog("✅ Test completed");
+        } catch (err) {
+          addLog(`❌ Error: ${err.message}`, "error");
+          setStatus(`Error: ${err.message}`, "error");
+        }
+      }
+
+      function loadScript(src) {
+        return new Promise((resolve, reject) => {
+          const script = document.createElement("script");
+          script.src = src;
+          script.onload = () => {
+            addLog(`Script loaded successfully`);
+            resolve();
+          };
+          script.onerror = () => {
+            reject(new Error(`Failed to load: ${src}`));
+          };
+          document.head.appendChild(script);
+        });
+      }
+
+      function sleep(ms) {
+        return new Promise((resolve) => setTimeout(resolve, ms));
+      }
+
+      function setStatus(message, type) {
+        statusDiv.textContent = message;
+        statusDiv.className = `status ${type}`;
+      }
+
+      // Event listeners
+      runBtn.addEventListener("click", runTest);
+      clearBtn.addEventListener("click", clearLog);
+    </script>
+  </body>
+</html>

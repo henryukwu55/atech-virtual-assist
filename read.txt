@@ -1,0 +1,17 @@
+
+
+
+FILE: public/user/index.html
+✅ Code validation - Enter AT-XXXXX codes successfully
+✅ Session timer - Counts down correctly with visual progress bar
+✅ Cara video - Avatar displays properly
+✅ Text messaging - Type and send messages, Cara responds
+✅ Direct speech (TTS) - Make Cara speak specific text
+✅ Transcript - Shows conversation history with proper formatting
+✅ Copy conversation - Copies entire chat history to clipboard
+✅ Clear transcript - Clears the conversation display
+✅ Session expiration - Auto-ends when timer reaches zero
+✅ Layout - Video stays visible, transcript scrolls below
+
+Known Limitation:
+❌ Voice input (microphone) - Not working in this version. This appears to be an issue with the Anam SDK's audio input handling.

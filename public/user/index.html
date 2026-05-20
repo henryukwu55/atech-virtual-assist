@@ -1,0 +1,1124 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, user-scalable=no"
+    />
+    <title>Amsterdam Tech - Cara AI</title>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      body {
+        font-family:
+          -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        min-height: 100vh;
+        overflow: hidden;
+        height: 100vh;
+      }
+
+      /* Code Entry Screen */
+      .code-screen {
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        z-index: 1000;
+      }
+
+      .code-card {
+        background: white;
+        border-radius: 20px;
+        padding: 40px;
+        width: 90%;
+        max-width: 450px;
+        text-align: center;
+        box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+      }
+
+      .code-card h1 {
+        font-size: 28px;
+        color: #333;
+        margin-bottom: 10px;
+      }
+
+      .code-card p {
+        color: #666;
+        margin-bottom: 30px;
+      }
+
+      .code-input-group {
+        display: flex;
+        gap: 10px;
+        margin-bottom: 20px;
+      }
+
+      .code-input {
+        flex: 1;
+        padding: 15px;
+        font-size: 18px;
+        text-align: center;
+        text-transform: uppercase;
+        border: 2px solid #e0e0e0;
+        border-radius: 10px;
+        outline: none;
+        font-family: monospace;
+        letter-spacing: 2px;
+      }
+
+      .code-input:focus {
+        border-color: #667eea;
+      }
+
+      .btn {
+        padding: 15px 30px;
+        border: none;
+        border-radius: 10px;
+        font-size: 16px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s;
+      }
+
+      .btn-primary {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        width: 100%;
+      }
+
+      .btn-primary:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 5px 20px rgba(102, 126, 234, 0.4);
+      }
+
+      .btn-primary:disabled {
+        opacity: 0.6;
+        cursor: not-allowed;
+      }
+
+      .error-message {
+        color: #e74c3c;
+        font-size: 14px;
+        margin-top: 10px;
+        display: none;
+      }
+
+      /* Main App Screen */
+      .app-screen {
+        display: none;
+        height: 100vh;
+        background: #0a0a0f;
+        overflow: hidden;
+        flex-direction: column;
+      }
+
+      .header {
+        background: rgba(0, 0, 0, 0.5);
+        backdrop-filter: blur(10px);
+        padding: 12px 24px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        flex-shrink: 0;
+      }
+
+      .logo {
+        font-size: 18px;
+        font-weight: bold;
+        background: linear-gradient(135deg, #667eea, #764ba2);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+      }
+
+      .timer-section {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
+
+      .timer-label {
+        color: #888;
+        font-size: 11px;
+      }
+
+      .timer {
+        font-family: monospace;
+        font-size: 20px;
+        font-weight: bold;
+        color: #fff;
+      }
+
+      .timer.warning {
+        color: #e74c3c;
+        animation: pulse 1s infinite;
+      }
+
+      @keyframes pulse {
+        0%,
+        100% {
+          opacity: 1;
+        }
+        50% {
+          opacity: 0.5;
+        }
+      }
+
+      .timer-bar {
+        width: 80px;
+        height: 3px;
+        background: rgba(255, 255, 255, 0.2);
+        border-radius: 2px;
+        overflow: hidden;
+      }
+
+      .timer-progress {
+        height: 100%;
+        background: linear-gradient(90deg, #667eea, #764ba2);
+        width: 100%;
+        transition: width 1s linear;
+      }
+
+      .timer-progress.warning {
+        background: #e74c3c;
+      }
+
+      .end-btn {
+        background: rgba(231, 76, 60, 0.2);
+        border: 1px solid rgba(231, 76, 60, 0.3);
+        color: #e74c3c;
+        padding: 6px 14px;
+        border-radius: 8px;
+        cursor: pointer;
+        font-size: 12px;
+      }
+
+      .end-btn:hover {
+        background: rgba(231, 76, 60, 0.3);
+      }
+
+      /* VIDEO SECTION */
+      .video-section {
+        flex-shrink: 0;
+        padding: 20px;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        background: linear-gradient(135deg, #1a1a2e, #16213e);
+      }
+
+      .video-container {
+        width: 500px;
+        max-width: 70vw;
+        background: #000;
+        border-radius: 20px;
+        overflow: hidden;
+        position: relative;
+        box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+        aspect-ratio: 16 / 9;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      #cara-video {
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+        background: #000;
+      }
+
+      .video-placeholder {
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-direction: column;
+        background: linear-gradient(135deg, #1a1a2e, #16213e);
+      }
+
+      .status-badge {
+        position: absolute;
+        top: 12px;
+        right: 12px;
+        background: rgba(0, 0, 0, 0.7);
+        padding: 6px 12px;
+        border-radius: 20px;
+        font-size: 11px;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        z-index: 10;
+      }
+
+      .status-dot {
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        background: #f39c12;
+        animation: blink 1s infinite;
+      }
+
+      .status-dot.connected {
+        background: #2ecc71;
+      }
+
+      @keyframes blink {
+        0%,
+        100% {
+          opacity: 1;
+        }
+        50% {
+          opacity: 0.3;
+        }
+      }
+
+      /* Controls */
+      .controls-section {
+        flex-shrink: 0;
+        padding: 0 20px 10px 20px;
+      }
+
+      .controls-panel {
+        background: rgba(255, 255, 255, 0.05);
+        backdrop-filter: blur(10px);
+        border-radius: 16px;
+        padding: 12px 20px;
+        display: flex;
+        gap: 15px;
+        flex-wrap: wrap;
+        justify-content: center;
+      }
+
+      .control-group {
+        display: flex;
+        gap: 10px;
+        align-items: center;
+      }
+
+      .control-group label {
+        font-size: 11px;
+        color: #888;
+        text-transform: uppercase;
+      }
+
+      .mic-btn {
+        padding: 8px 16px;
+        background: #2ecc71;
+        color: white;
+        border: none;
+        border-radius: 8px;
+        cursor: pointer;
+        font-size: 12px;
+        font-weight: 600;
+      }
+
+      .mic-btn.active {
+        background: #e74c3c;
+      }
+
+      .mic-status {
+        font-size: 10px;
+        color: #888;
+      }
+
+      .input-row {
+        display: flex;
+        gap: 8px;
+      }
+
+      .input-row input {
+        padding: 8px 12px;
+        width: 180px;
+        background: rgba(0, 0, 0, 0.5);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        border-radius: 8px;
+        color: white;
+        font-size: 12px;
+      }
+
+      .send-btn {
+        padding: 8px 16px;
+        background: linear-gradient(135deg, #667eea, #764ba2);
+        color: white;
+        border: none;
+        border-radius: 8px;
+        cursor: pointer;
+        font-size: 12px;
+      }
+
+      button:disabled,
+      input:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+      }
+
+      /* TRANSCRIPT SECTION */
+      .transcript-section {
+        flex: 1;
+        margin: 10px 20px 20px 20px;
+        background: #f5f5f0;
+        border-radius: 16px;
+        overflow: hidden;
+        display: flex;
+        flex-direction: column;
+        min-height: 0;
+      }
+
+      .transcript-header {
+        padding: 12px 16px;
+        background: #e8e8e0;
+        border-bottom: 1px solid #ddd;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-shrink: 0;
+      }
+
+      .transcript-header span {
+        font-size: 12px;
+        color: #333;
+        font-weight: 600;
+      }
+
+      .transcript-header button {
+        background: none;
+        border: none;
+        color: #666;
+        cursor: pointer;
+        font-size: 11px;
+        margin-left: 12px;
+      }
+
+      .transcript-header button:hover {
+        color: #000;
+      }
+
+      .transcript-list {
+        flex: 1;
+        overflow-y: auto;
+        padding: 16px;
+        font-size: 13px;
+        line-height: 1.6;
+        background: #fafaf5;
+      }
+
+      /* Conversation styling */
+      .conversation-message {
+        margin-bottom: 16px;
+        padding: 12px 16px;
+        border-radius: 12px;
+        animation: fadeIn 0.2s ease;
+        word-wrap: break-word;
+        white-space: normal;
+        letter-spacing: normal;
+        word-break: normal;
+      }
+
+      @keyframes fadeIn {
+        from {
+          opacity: 0;
+          transform: translateY(5px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      .conversation-message.user {
+        background: #667eea;
+        margin-left: 40px;
+        border-bottom-right-radius: 4px;
+        color: #fff;
+      }
+
+      .conversation-message.assistant {
+        background: #e8e8e8;
+        margin-right: 40px;
+        border-left: 3px solid #2ecc71;
+        border-bottom-left-radius: 4px;
+        color: #222;
+      }
+
+      .conversation-message.system {
+        background: #fff3cd;
+        color: #856404;
+        text-align: center;
+        font-size: 11px;
+        margin: 8px 60px;
+        border-radius: 20px;
+      }
+
+      .message-sender {
+        font-size: 10px;
+        font-weight: 600;
+        margin-bottom: 6px;
+        opacity: 0.7;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+      }
+
+      .message-content {
+        font-size: 13px;
+        line-height: 1.6;
+        word-wrap: break-word;
+        white-space: normal;
+        letter-spacing: normal;
+        word-break: normal;
+      }
+
+      .message-time {
+        font-size: 9px;
+        margin-top: 6px;
+        opacity: 0.5;
+        text-align: right;
+      }
+
+      .expired-overlay {
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: rgba(0, 0, 0, 0.95);
+        backdrop-filter: blur(10px);
+        display: none;
+        align-items: center;
+        justify-content: center;
+        z-index: 2000;
+      }
+
+      .expired-card {
+        background: white;
+        border-radius: 20px;
+        padding: 40px;
+        text-align: center;
+        max-width: 400px;
+      }
+
+      .expired-card h2 {
+        color: #e74c3c;
+        margin-bottom: 10px;
+      }
+
+      .transcript-list::-webkit-scrollbar {
+        width: 5px;
+      }
+
+      .transcript-list::-webkit-scrollbar-track {
+        background: #ddd;
+        border-radius: 3px;
+      }
+
+      .transcript-list::-webkit-scrollbar-thumb {
+        background: #aaa;
+        border-radius: 3px;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="codeScreen" class="code-screen">
+      <div class="code-card">
+        <h1>🎓 Amsterdam Tech</h1>
+        <p>Enter your access code to begin</p>
+        <div class="code-input-group">
+          <input
+            type="text"
+            id="codeInput"
+            class="code-input"
+            placeholder="AT-XXXXX"
+            maxlength="8"
+            autocomplete="off"
+          />
+        </div>
+        <button id="startSessionBtn" class="btn btn-primary">
+          Start Session
+        </button>
+        <div id="codeError" class="error-message"></div>
+      </div>
+    </div>
+
+    <div id="appScreen" class="app-screen">
+      <div class="header">
+        <div class="logo">🎓 Amsterdam Tech</div>
+        <div class="timer-section">
+          <span class="timer-label">Time remaining</span>
+          <div class="timer-bar">
+            <div class="timer-progress" id="timerProgress"></div>
+          </div>
+          <span class="timer" id="timerDisplay">--:--</span>
+          <button id="endSessionBtn" class="end-btn">End Session</button>
+        </div>
+      </div>
+
+      <div class="video-section">
+        <div class="video-container">
+          <video id="caraVideo" autoplay playsinline></video>
+          <div id="videoPlaceholder" class="video-placeholder">
+            <div class="status-badge">
+              <span class="status-dot" id="statusDot"></span>
+              <span id="connectionStatus">Initializing...</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="controls-section">
+        <div class="controls-panel">
+          <div class="control-group">
+            <label>🎤 Voice</label>
+            <button id="micBtn" class="mic-btn" disabled>Start</button>
+            <span id="micStatus" class="mic-status">Off</span>
+          </div>
+          <div class="control-group">
+            <label>💬 Text</label>
+            <div class="input-row">
+              <input
+                type="text"
+                id="messageInput"
+                placeholder="Type your question..."
+                disabled
+              />
+              <button id="sendMsgBtn" class="send-btn" disabled>Send</button>
+            </div>
+          </div>
+          <div class="control-group">
+            <label>📢 Speak</label>
+            <div class="input-row">
+              <input
+                type="text"
+                id="ttsInput"
+                placeholder="Make Cara say..."
+                disabled
+              />
+              <button id="ttsBtn" class="send-btn" disabled>Say</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="transcript-section">
+        <div class="transcript-header">
+          <span>📝 Conversation</span>
+          <div>
+            <button id="copyTranscriptBtn">📋 Copy</button>
+            <button id="clearTranscriptBtn">🗑️ Clear</button>
+          </div>
+        </div>
+        <div id="transcriptList" class="transcript-list"></div>
+      </div>
+    </div>
+
+    <div id="expiredOverlay" class="expired-overlay">
+      <div class="expired-card">
+        <div style="font-size: 60px">⏰</div>
+        <h2>Session Expired</h2>
+        <p>Your session time has ended.</p>
+        <button
+          onclick="location.reload()"
+          class="btn btn-primary"
+          style="margin-top: 20px"
+        >
+          Start New Session
+        </button>
+      </div>
+    </div>
+
+    <script type="module">
+      // ============================================
+      // TEXT CLEANING - Fixes word merging
+      // ============================================
+      function cleanText(text) {
+        if (!text) return "";
+
+        let cleaned = text;
+
+        // Remove unwanted symbols
+        cleaned = cleaned.replace(/[*_#~`^&%$@<>\/\\=]/g, " ");
+        cleaned = cleaned.replace(/\|/g, " ");
+
+        // Add spaces where words are merged
+        cleaned = cleaned.replace(/([a-z])([A-Z])/g, "$1 $2");
+        cleaned = cleaned.replace(/([a-zA-Z])([0-9])/g, "$1 $2");
+        cleaned = cleaned.replace(/([0-9])([a-zA-Z])/g, "$1 $2");
+        cleaned = cleaned.replace(/([.!?])([A-Z])/g, "$1 $2");
+
+        // Fix punctuation spacing
+        cleaned = cleaned.replace(/\s+([.,!?:])/g, "$1");
+        cleaned = cleaned.replace(/([.,!?:])(\w)/g, "$1 $2");
+
+        // Remove multiple spaces
+        cleaned = cleaned.replace(/\s+/g, " ");
+        cleaned = cleaned.trim();
+
+        return cleaned;
+      }
+
+      // ============================================
+      // SPEECH RATE CONTROL - Makes Cara speak slower
+      // ============================================
+      function setSpeechRate(client, rate = 0.6) {
+        if (!client) return;
+
+        // Try different methods to set speech rate
+        if (typeof client.setSpeechRate === "function") {
+          client.setSpeechRate(rate);
+          console.log(
+            `✅ Speech rate set to ${rate} (${Math.round((1 - rate) * 100)}% slower)`,
+          );
+        } else if (client._config) {
+          client._config.speechRate = rate;
+          console.log(`✅ Speech rate configured to ${rate}`);
+        } else if (client.setParameter) {
+          client.setParameter("speechRate", rate);
+          console.log(`✅ Speech rate parameter set to ${rate}`);
+        } else {
+          console.log(
+            "⚠️ Speech rate control not available in this SDK version",
+          );
+        }
+      }
+
+      let sessionState = {
+        token: null,
+        duration: 0,
+        secondsUsed: 0,
+        timerInterval: null,
+        anamClient: null,
+        isMicOn: false,
+        anamReady: false,
+        conversationHistory: [],
+        currentAssistantBuffer: "",
+        currentAssistantDiv: null,
+      };
+
+      let mediaStream = null;
+      let copyInProgress = false;
+
+      const codeScreen = document.getElementById("codeScreen");
+      const appScreen = document.getElementById("appScreen");
+      const codeInput = document.getElementById("codeInput");
+      const startBtn = document.getElementById("startSessionBtn");
+      const codeError = document.getElementById("codeError");
+      const endSessionBtn = document.getElementById("endSessionBtn");
+      const timerDisplay = document.getElementById("timerDisplay");
+      const timerProgress = document.getElementById("timerProgress");
+      const caraVideo = document.getElementById("caraVideo");
+      const videoPlaceholder = document.getElementById("videoPlaceholder");
+      const connectionStatus = document.getElementById("connectionStatus");
+      const statusDot = document.getElementById("statusDot");
+      const micBtn = document.getElementById("micBtn");
+      const micStatus = document.getElementById("micStatus");
+      const messageInput = document.getElementById("messageInput");
+      const sendMsgBtn = document.getElementById("sendMsgBtn");
+      const ttsInput = document.getElementById("ttsInput");
+      const ttsBtn = document.getElementById("ttsBtn");
+      const transcriptList = document.getElementById("transcriptList");
+      const clearTranscriptBtn = document.getElementById("clearTranscriptBtn");
+      const copyTranscriptBtn = document.getElementById("copyTranscriptBtn");
+
+      codeInput.addEventListener("input", () => {
+        let v = codeInput.value.toUpperCase().replace(/[^A-Z0-9\-]/g, "");
+        if (v.length >= 2 && !v.includes("-"))
+          v = v.slice(0, 2) + "-" + v.slice(2);
+        codeInput.value = v.slice(0, 8);
+      });
+
+      codeInput.addEventListener("keypress", (e) => {
+        if (e.key === "Enter") validateAndStart();
+      });
+      startBtn.addEventListener("click", validateAndStart);
+      endSessionBtn.addEventListener("click", () => endSession("manual"));
+      micBtn.addEventListener("click", toggleMicrophone);
+      sendMsgBtn.addEventListener("click", sendTextMessage);
+      ttsBtn.addEventListener("click", sendDirectSpeech);
+      clearTranscriptBtn.addEventListener("click", clearTranscript);
+      copyTranscriptBtn.addEventListener("click", copyTranscript);
+
+      messageInput.addEventListener("keypress", (e) => {
+        if (e.key === "Enter") sendTextMessage();
+      });
+      ttsInput.addEventListener("keypress", (e) => {
+        if (e.key === "Enter") sendDirectSpeech();
+      });
+
+      function clearTranscript() {
+        transcriptList.innerHTML = "";
+        sessionState.conversationHistory = [];
+        addTranscript("system", "Conversation cleared");
+      }
+
+      function copyTranscript() {
+        if (copyInProgress) return;
+        copyInProgress = true;
+        if (sessionState.conversationHistory.length === 0) {
+          copyInProgress = false;
+          return;
+        }
+        let textBlock = "=== Amsterdam Tech Conversation ===\n";
+        textBlock += `Date: ${new Date().toLocaleString()}\n`;
+        textBlock += "=".repeat(50) + "\n\n";
+        sessionState.conversationHistory.forEach((msg) => {
+          textBlock += `[${msg.time}] ${msg.sender}: ${msg.content}\n`;
+        });
+        textBlock += "\n" + "=".repeat(50) + "\nEnd of conversation";
+        navigator.clipboard
+          .writeText(textBlock)
+          .then(() => {
+            const originalText = copyTranscriptBtn.textContent;
+            copyTranscriptBtn.textContent = "✓ Copied!";
+            setTimeout(() => {
+              copyTranscriptBtn.textContent = originalText;
+            }, 1500);
+            copyInProgress = false;
+          })
+          .catch(() => {
+            copyInProgress = false;
+          });
+      }
+
+      async function validateAndStart() {
+        let rawCode = codeInput.value.trim();
+        codeError.style.display = "none";
+
+        if (!rawCode || rawCode.length < 7) {
+          codeError.textContent = "Enter valid code (e.g., AT-X7K9P)";
+          codeError.style.display = "block";
+          return;
+        }
+
+        let cleanCode = rawCode.toUpperCase();
+        if (!cleanCode.startsWith("AT-")) {
+          cleanCode = cleanCode.replace(/^AT-?/i, "");
+          cleanCode = "AT-" + cleanCode;
+        }
+        const match = cleanCode.match(/^AT-([A-Z0-9]+)/);
+        if (match) cleanCode = `AT-${match[1]}`;
+
+        startBtn.disabled = true;
+        startBtn.textContent = "Verifying...";
+
+        try {
+          const response = await fetch("/api/codes/validate", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ code: cleanCode }),
+          });
+          const data = await response.json();
+
+          if (!response.ok) {
+            codeError.textContent = data.error || "Invalid or expired code";
+            codeError.style.display = "block";
+            startBtn.disabled = false;
+            startBtn.textContent = "Start Session";
+            return;
+          }
+
+          sessionState.token = data.session_token;
+          sessionState.duration = data.duration_seconds;
+
+          codeScreen.style.display = "none";
+          appScreen.style.display = "flex";
+
+          startTimer();
+          await initializeCara();
+          addTranscript(
+            "system",
+            `✓ Session started! ${formatDuration(sessionState.duration)} remaining`,
+          );
+        } catch (err) {
+          codeError.textContent = "Network error. Try again.";
+          codeError.style.display = "block";
+          startBtn.disabled = false;
+          startBtn.textContent = "Start Session";
+        }
+      }
+
+      async function initializeCara() {
+        updateConnectionStatus("Connecting...", "connecting");
+        try {
+          const tokenRes = await fetch("/api/anam/token");
+          const tokenData = await tokenRes.json();
+          if (!tokenData.session_token) throw new Error("No token");
+
+          const anamModule =
+            await import("https://cdn.skypack.dev/@anam-ai/js-sdk");
+          const client = anamModule.createClient(tokenData.session_token);
+
+          // ============================================
+          // SET SLOWER SPEECH RATE (0.85 = 15% slower)
+          // ============================================
+          setSpeechRate(client, 0.85);
+
+          sessionState.anamClient = client;
+          sessionState.anamReady = true;
+
+          mediaStream = await navigator.mediaDevices.getUserMedia({
+            audio: true,
+          });
+          caraVideo.style.display = "block";
+          videoPlaceholder.style.display = "none";
+          await client.streamToVideoElement("caraVideo", mediaStream);
+
+          client.muteInputAudio();
+          enableControls(true);
+          updateConnectionStatus("Cara is ready", "connected");
+          setupMessageStreaming(client);
+          addTranscript("system", '🎤 Click "Start" to speak with Cara');
+        } catch (err) {
+          console.error("Init error:", err);
+          updateConnectionStatus("Error", "error");
+          addTranscript("system", `⚠️ Error: ${err.message}`);
+          enableControls(false);
+        }
+      }
+
+      function setupMessageStreaming(client) {
+        let messageEndTimer = null;
+        client.addListener("MESSAGE_STREAM_EVENT_RECEIVED", (event) => {
+          if (!event.content) return;
+          if (messageEndTimer) clearTimeout(messageEndTimer);
+          if (event.role === "persona") {
+            const cleanedContent = cleanText(event.content);
+            sessionState.currentAssistantBuffer +=
+              (sessionState.currentAssistantBuffer ? " " : "") + cleanedContent;
+
+            if (!sessionState.currentAssistantDiv) {
+              sessionState.currentAssistantDiv = createMessageBubble(
+                "assistant",
+                "",
+              );
+              transcriptList.appendChild(sessionState.currentAssistantDiv);
+            }
+            const contentDiv =
+              sessionState.currentAssistantDiv.querySelector(
+                ".message-content",
+              );
+            contentDiv.textContent = sessionState.currentAssistantBuffer;
+            sessionState.currentAssistantDiv.scrollIntoView({
+              behavior: "smooth",
+              block: "nearest",
+            });
+            messageEndTimer = setTimeout(() => {
+              if (
+                sessionState.currentAssistantBuffer &&
+                sessionState.currentAssistantDiv
+              ) {
+                const timeStr = new Date().toLocaleTimeString();
+                const timeDiv =
+                  sessionState.currentAssistantDiv.querySelector(
+                    ".message-time",
+                  );
+                if (timeDiv) timeDiv.textContent = timeStr;
+                sessionState.conversationHistory.push({
+                  sender: "Cara",
+                  content: sessionState.currentAssistantBuffer,
+                  time: timeStr,
+                });
+                sessionState.currentAssistantBuffer = "";
+                sessionState.currentAssistantDiv = null;
+              }
+            }, 500);
+          }
+        });
+        client.addListener("MESSAGE_STREAM_ENDED", () => {
+          if (
+            sessionState.currentAssistantBuffer &&
+            sessionState.currentAssistantDiv
+          ) {
+            const timeStr = new Date().toLocaleTimeString();
+            const timeDiv =
+              sessionState.currentAssistantDiv.querySelector(".message-time");
+            if (timeDiv) timeDiv.textContent = timeStr;
+            sessionState.conversationHistory.push({
+              sender: "Cara",
+              content: sessionState.currentAssistantBuffer,
+              time: timeStr,
+            });
+            sessionState.currentAssistantBuffer = "";
+            sessionState.currentAssistantDiv = null;
+          }
+          if (messageEndTimer) clearTimeout(messageEndTimer);
+        });
+      }
+
+      function createMessageBubble(role, content) {
+        const messageDiv = document.createElement("div");
+        messageDiv.className = `conversation-message ${role}`;
+        const senderName =
+          role === "user" ? "You" : role === "assistant" ? "Cara" : "System";
+        messageDiv.innerHTML = `<div class="message-sender">${senderName}</div><div class="message-content">${escapeHtml(content)}</div><div class="message-time"></div>`;
+        return messageDiv;
+      }
+
+      function addTranscript(role, content) {
+        const cleanedContent =
+          role === "assistant" ? cleanText(content) : content;
+        const messageDiv = createMessageBubble(role, cleanedContent);
+        transcriptList.appendChild(messageDiv);
+        messageDiv.scrollIntoView({ behavior: "smooth", block: "nearest" });
+        if (role === "system") {
+          const timeDiv = messageDiv.querySelector(".message-time");
+          if (timeDiv) timeDiv.textContent = new Date().toLocaleTimeString();
+          sessionState.conversationHistory.push({
+            sender: "System",
+            content: cleanedContent,
+            time: new Date().toLocaleTimeString(),
+          });
+        }
+        while (transcriptList.children.length > 200)
+          transcriptList.removeChild(transcriptList.firstChild);
+      }
+
+      function enableControls(enabled) {
+        micBtn.disabled = !enabled;
+        messageInput.disabled = !enabled;
+        sendMsgBtn.disabled = !enabled;
+        ttsInput.disabled = !enabled;
+        ttsBtn.disabled = !enabled;
+      }
+
+      function updateConnectionStatus(message, status) {
+        connectionStatus.textContent = message;
+        statusDot.className = "status-dot";
+        if (status === "connected") statusDot.classList.add("connected");
+      }
+
+      function startTimer() {
+        updateTimerUI();
+        sessionState.timerInterval = setInterval(() => {
+          sessionState.secondsUsed++;
+          updateTimerUI();
+          if (sessionState.secondsUsed >= sessionState.duration)
+            expireSession();
+        }, 1000);
+      }
+
+      function updateTimerUI() {
+        const remaining = Math.max(
+          0,
+          sessionState.duration - sessionState.secondsUsed,
+        );
+        const mins = Math.floor(remaining / 60);
+        const secs = remaining % 60;
+        const urgent = remaining < 60;
+        const percent = (remaining / sessionState.duration) * 100;
+        timerDisplay.textContent = `${mins.toString().padStart(2, "0")}:${secs.toString().padStart(2, "0")}`;
+        timerProgress.style.width = `${percent}%`;
+        if (urgent) {
+          timerDisplay.classList.add("warning");
+          timerProgress.classList.add("warning");
+          if (remaining === 10)
+            addTranscript("system", "⚠️ 10 seconds remaining!");
+        }
+      }
+
+      function toggleMicrophone() {
+        if (!sessionState.anamReady || !sessionState.anamClient) {
+          addTranscript("system", "Voice not ready yet");
+          return;
+        }
+        if (!sessionState.isMicOn) {
+          sessionState.anamClient.unmuteInputAudio();
+          sessionState.isMicOn = true;
+          micBtn.classList.add("active");
+          micBtn.textContent = "Stop";
+          micStatus.textContent = "Listening...";
+          addTranscript("system", "🎤 Microphone ON - Start speaking!");
+        } else {
+          sessionState.anamClient.muteInputAudio();
+          sessionState.isMicOn = false;
+          micBtn.classList.remove("active");
+          micBtn.textContent = "Start";
+          micStatus.textContent = "Off";
+          addTranscript("system", "🔇 Microphone OFF");
+        }
+      }
+
+      function sendTextMessage() {
+        const message = messageInput.value.trim();
+        if (!message || !sessionState.anamReady) return;
+        addTranscript("user", message);
+        sessionState.anamClient.sendUserMessage(message);
+        messageInput.value = "";
+      }
+
+      function sendDirectSpeech() {
+        const text = ttsInput.value.trim();
+        if (!text || !sessionState.anamReady) return;
+        const cleanedText = cleanText(text);
+        sessionState.anamClient.talk(cleanedText);
+        addTranscript("system", `📢 Cara says: "${cleanedText}"`);
+        ttsInput.value = "";
+      }
+
+      function escapeHtml(text) {
+        const div = document.createElement("div");
+        div.textContent = text;
+        return div.innerHTML;
+      }
+
+      function formatDuration(seconds) {
+        if (seconds < 60) return `${seconds} seconds`;
+        const mins = Math.floor(seconds / 60);
+        const secs = seconds % 60;
+        return secs > 0 ? `${mins}m ${secs}s` : `${mins} minutes`;
+      }
+
+      async function expireSession() {
+        clearInterval(sessionState.timerInterval);
+        await endSession("expired");
+        document.getElementById("expiredOverlay").style.display = "flex";
+      }
+
+      async function endSession(reason) {
+        clearInterval(sessionState.timerInterval);
+        if (sessionState.anamClient?.stopStreaming) {
+          try {
+            await sessionState.anamClient.stopStreaming();
+          } catch (e) {}
+        }
+        if (mediaStream) {
+          mediaStream.getTracks().forEach((track) => track.stop());
+        }
+        if (sessionState.token) {
+          try {
+            await fetch("/api/codes/end-session", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                session_token: sessionState.token,
+                duration_used: sessionState.secondsUsed,
+                ended_reason: reason,
+              }),
+            });
+          } catch (e) {}
+        }
+        if (reason === "manual") location.reload();
+      }
+
+      window.addEventListener("beforeunload", () => {
+        if (sessionState.timerInterval)
+          clearInterval(sessionState.timerInterval);
+        if (mediaStream)
+          mediaStream.getTracks().forEach((track) => track.stop());
+      });
+    </script>
+  </body>
+</html>

@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Anam SDK Test - ES Module</title>
+    <style>
+        body {
+            font-family: monospace;
+            padding: 20px;
+            background: #1a1a2e;
+            color: #fff;
+        }
+        .log {
+            background: #0a0a0f;
+            border: 1px solid #333;
+            border-radius: 8px;
+            padding: 15px;
+            margin: 20px 0;
+            height: 500px;
+            overflow-y: auto;
+            font-size: 12px;
+        }
+        .log-entry {
+            padding: 5px;
+            border-bottom: 1px solid #222;
+            font-family: monospace;
+        }
+        .log-entry.info { color: #0f0; }
+        .log-entry.error { color: #f00; }
+        .log-entry.warning { color: #ff0; }
+        button {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            margin: 5px;
+            font-size: 16px;
+        }
+        .status {
+            padding: 10px;
+            border-radius: 5px;
+            margin: 10px 0;
+            background: #0a0a0f;
+        }
+        .status.connected { background: #2ecc71; color: #000; }
+        .status.connecting { background: #f39c12; color: #000; }
+        .status.error { background: #e74c3c; color: #fff; }
+        video {
+            width: 100%;
+            max-width: 500px;
+            margin-top: 20px;
+            border-radius: 10px;
+            background: #000;
+        }
+    </style>
+</head>
+<body>
+    <h1>🧪 Anam SDK Test - ES Module Import</h1>
+    
+    <div class="status" id="status">Ready</div>
+    
+    <button id="runTest">▶ Test Anam</button>
+    <button id="clearLog" style="background: #555;">Clear Log</button>
+    
+    <video id="caraVideo" autoplay playsinline style="display: none;"></video>
+    
+    <div class="log" id="log">
+        <div class="log-entry info">=== Click "Test Anam" to start ===</div>
+    </div>
+
+    <script type="module">
+        const logDiv = document.getElementById('log');
+        const statusDiv = document.getElementById('status');
+        const runBtn = document.getElementById('runTest');
+        const clearBtn = document.getElementById('clearLog');
+        const caraVideo = document.getElementById('caraVideo');
+        
+        function addLog(message, type = 'info') {
+            const entry = document.createElement('div');
+            entry.className = `log-entry ${type}`;
+            entry.textContent = `[${new Date().toLocaleTimeString()}] ${message}`;
+            logDiv.appendChild(entry);
+            entry.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            console.log(message);
+        }
+        
+        function clearLog() {
+            logDiv.innerHTML = '<div class="log-entry info">=== Log cleared ===</div>';
+        }
+        
+        function setStatus(message, type) {
+            statusDiv.textContent = message;
+            statusDiv.className = `status ${type}`;
+        }
+        
+        async function testAnam() {
+            clearLog();
+            addLog('🚀 Starting Anam test with ES module...');
+            setStatus('Testing...', 'connecting');
+            
+            try {
+                // Step 1: Get session token from server
+                addLog('📡 Step 1: Getting session token from server...');
+                const tokenRes = await fetch('/api/anam/token');
+                const tokenData = await tokenRes.json();
+                addLog(`Token received: ${tokenData.session_token ? 'YES' : 'NO'}`);
+                
+                if (!tokenData.session_token) {
+                    throw new Error('No session token received');
+                }
+                
+                // Step 2: Import Anam SDK as ES module
+                addLog('📦 Step 2: Importing Anam SDK as ES module...');
+                const anamModule = await import('https://cdn.skypack.dev/@anam-ai/js-sdk');
+                addLog(`✅ SDK imported successfully`, 'info');
+                addLog(`📋 Available exports: ${Object.keys(anamModule).join(', ')}`);
+                
+                // Step 3: Find the client constructor
+                addLog('🔍 Step 3: Finding client constructor...');
+                let AnamClient = null;
+                
+                if (anamModule.default && typeof anamModule.default === 'function') {
+                    AnamClient = anamModule.default;
+                    addLog('✅ Using default export', 'info');
+                } else if (anamModule.createClient && typeof anamModule.createClient === 'function') {
+                    AnamClient = anamModule.createClient;
+                    addLog('✅ Using createClient export', 'info');
+                } else if (anamModule.AnamClient && typeof anamModule.AnamClient === 'function') {
+                    AnamClient = anamModule.AnamClient;
+                    addLog('✅ Using AnamClient export', 'info');
+                } else {
+                    // Check all properties for a function
+                    for (let key in anamModule) {
+                        if (typeof anamModule[key] === 'function') {
+                            addLog(`Found function export: ${key}`);
+                            if (!AnamClient) AnamClient = anamModule[key];
+                        }
+                    }
+                }
+                
+                if (!AnamClient) {
+                    throw new Error('Could not find client constructor in SDK');
+                }
+                
+                // Step 4: Create client instance
+                addLog('🏗️ Step 4: Creating Anam client...');
+                const client = AnamClient(tokenData.session_token);
+                addLog(`✅ Client created: ${typeof client}`, 'info');
+                
+                // Step 5: Get microphone permission
+                addLog('🎤 Step 5: Requesting microphone...');
+                const stream = await navigator.mediaDevices.getUserMedia({ audio: true, video: false });
+                addLog('✅ Microphone granted', 'info');
+                
+                // Step 6: Stream to video
+                addLog('📹 Step 6: Starting video stream...');
+                caraVideo.style.display = 'block';
+                await client.streamToVideoElement('caraVideo', stream);
+                addLog('✅ Video stream started', 'info');
+                
+                // Step 7: Mute initially
+                client.muteInputAudio();
+                addLog('🔇 Audio muted', 'info');
+                
+                // Step 8: Set up message listener
+                client.addListener('MESSAGE_STREAM_EVENT_RECEIVED', (event) => {
+                    if (event.content && event.role === 'persona') {
+                        addLog(`💬 Cara: ${event.content.substring(0, 100)}`);
+                    }
+                });
+                
+                addLog('✅ Message listener configured', 'info');
+                addLog('🎉 Cara is ready!', 'info');
+                setStatus('Cara is ready!', 'connected');
+                
+                // Store for later use
+                window.testClient = client;
+                window.testStream = stream;
+                
+            } catch (err) {
+                addLog(`❌ ERROR: ${err.message}`, 'error');
+                setStatus(`Error: ${err.message}`, 'error');
+                console.error(err);
+            }
+        }
+        
+        // Event listeners
+        runBtn.addEventListener('click', testAnam);
+        clearBtn.addEventListener('click', clearLog);
+    </script>
+</body>
+</html>

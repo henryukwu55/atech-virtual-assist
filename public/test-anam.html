@@ -1,0 +1,65 @@
+<!doctype html>
+<html>
+  <head>
+    <title>Test Anam - Find Working URL</title>
+  </head>
+  <body>
+    <h1>Testing Anam SDK URLs</h1>
+    <div id="results"></div>
+    <video
+      id="video"
+      autoplay
+      playsinline
+      style="width: 400px; height: 400px; display: none"
+    ></video>
+
+    <script>
+      const results = document.getElementById("results");
+
+      // List of possible Anam SDK URLs to try
+      const urls = [
+        "https://unpkg.com/@anam-ai/js-sdk@latest/dist/index.umd.js",
+        "https://cdn.jsdelivr.net/npm/@anam-ai/js-sdk@latest/dist/index.umd.js",
+        "https://www.unpkg.com/@anam-ai/js-sdk@latest/dist/index.umd.js",
+        "https://unpkg.com/@anam-ai/js-sdk/dist/index.umd.js",
+        "https://cdn.skypack.dev/@anam-ai/js-sdk",
+        "https://esm.sh/@anam-ai/js-sdk",
+      ];
+
+      async function testUrl(url, index) {
+        return new Promise((resolve) => {
+          const script = document.createElement("script");
+          script.src = url;
+          script.onload = () => {
+            results.innerHTML += `<div style="color: green">✅ URL ${index + 1} WORKED: ${url}</div>`;
+            resolve(true);
+          };
+          script.onerror = () => {
+            results.innerHTML += `<div style="color: red">❌ URL ${index + 1} FAILED: ${url}</div>`;
+            resolve(false);
+          };
+          document.head.appendChild(script);
+        });
+      }
+
+      async function testAll() {
+        results.innerHTML = "<h3>Testing Anam SDK URLs...</h3>";
+
+        for (let i = 0; i < urls.length; i++) {
+          await testUrl(urls[i], i);
+          await new Promise((r) => setTimeout(r, 500));
+        }
+
+        results.innerHTML += "<br><h3>Next Steps:</h3>";
+        results.innerHTML +=
+          "<p>1. Check Anam documentation for the correct CDN URL</p>";
+        results.innerHTML +=
+          "<p>2. Contact Anam support for the correct SDK link</p>";
+        results.innerHTML +=
+          "<p>3. Or download the SDK and host it locally</p>";
+      }
+
+      testAll();
+    </script>
+  </body>
+</html>
